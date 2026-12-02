@@ -27,3 +27,10 @@ results/
 .vscode/
 .idea/
 *.swp
+
+# Trained model bundles (python train.py)
+saved_models/
+
+# Trained model archives (tens of MB each) - publish as release assets instead
+saved_models/
+*.afsgan.zip

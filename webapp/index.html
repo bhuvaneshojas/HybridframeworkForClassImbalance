@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defect Predictor</title>
+<style>
+:root{
+  --bg:#f6f7f9; --panel:#ffffff; --ink:#1b1f24; --muted:#5d6670; --line:#e2e5e9;
+  --accent:#2f5bd3; --accent-ink:#ffffff; --risk:#c2410c; --risk-bg:#fdeee6;
+  --ok:#2e7d4f; --ok-bg:#e6f4ec; --warn-bg:#fff6dc; --warn-ink:#7a5a00;
+  --bar:#e9ecf0; --code:#f0f2f5; --shadow:0 1px 2px rgba(0,0,0,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#111418; --panel:#181c21; --ink:#e7eaee; --muted:#9aa3ad; --line:#2a3038;
+    --accent:#7b9cff; --accent-ink:#0d1117; --risk:#ff9a62; --risk-bg:#3a2216;
+    --ok:#6fd39b; --ok-bg:#16301f; --warn-bg:#33290c; --warn-ink:#f1cf6b;
+    --bar:#262c34; --code:#20252c; --shadow:none;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#111418; --panel:#181c21; --ink:#e7eaee; --muted:#9aa3ad; --line:#2a3038;
+  --accent:#7b9cff; --accent-ink:#0d1117; --risk:#ff9a62; --risk-bg:#3a2216;
+  --ok:#6fd39b; --ok-bg:#16301f; --warn-bg:#33290c; --warn-ink:#f1cf6b;
+  --bar:#262c34; --code:#20252c; --shadow:none;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--panel);border-bottom:1px solid var(--line)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+.top{display:flex;align-items:center;gap:24px;min-height:56px;flex-wrap:wrap}
+.brand{font-weight:650;letter-spacing:-.01em}
+.brand small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+nav{display:flex;gap:4px}
+nav button{background:none;border:0;padding:16px 12px;color:var(--muted);font:inherit;
+  cursor:pointer;border-bottom:2px solid transparent}
+nav button.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+main{padding:20px 0 48px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card p.sub{margin:0 0 14px;color:var(--muted);font-size:14px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}
+@media (max-width:760px){.g2{grid-template-columns:1fr}}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+input[type=text],select{width:100%;padding:8px 10px;border:1px solid var(--line);
+  border-radius:7px;background:var(--bg);color:var(--ink);font:inherit}
+input[type=file]{font:inherit;color:var(--muted);max-width:100%}
+.row{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
+.row>div{flex:1;min-width:200px}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:7px;
+  padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn:disabled{opacity:.55;cursor:default}
+.or{color:var(--muted);font-size:13px;align-self:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile .k{font-size:12px;color:var(--muted)}
+.tile .v{font-size:26px;font-weight:650;letter-spacing:-.02em;margin-top:2px;
+  font-variant-numeric:tabular-nums}
+.tile .s{font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:var(--panel);color:var(--muted);padding:7px 12px;font:inherit;
+  font-size:14px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--accent);color:var(--accent-ink)}
+.cut{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media (max-width:860px){.cut{grid-template-columns:1fr}}
+.slider{display:flex;align-items:center;gap:12px;margin-top:14px}
+.slider input{flex:1}
+.slider output{min-width:64px;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.explain{margin-top:12px;font-size:14px;color:var(--muted)}
+.explain b{color:var(--ink)}
+svg text{fill:var(--muted);font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:12px;padding:8px;
+  border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel)}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.mod{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:13px;
+  word-break:break-all}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pbar{display:flex;align-items:center;gap:8px;min-width:150px}
+.pbar i{display:block;height:8px;border-radius:4px;background:var(--bar);flex:1;position:relative;overflow:hidden}
+.pbar i b{position:absolute;inset:0 auto 0 0;background:var(--muted);border-radius:4px}
+.pbar i b.hot{background:var(--risk)}
+.pbar span{width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.badge.def{background:var(--risk-bg);color:var(--risk)}
+.badge.cln{background:var(--ok-bg);color:var(--ok)}
+.badge.unc{background:var(--warn-bg);color:var(--warn-ink)}
+.tablewrap{max-height:620px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.toolbar{display:flex;gap:10px;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+.toolbar input{max-width:320px}
+.note{background:var(--warn-bg);color:var(--warn-ink);border-radius:8px;padding:10px 12px;
+  font-size:14px;margin:0 0 12px}
+.err{background:var(--risk-bg);color:var(--risk);border-radius:8px;padding:10px 12px;font-size:14px;margin-top:12px}
+pre.log{background:var(--code);border-radius:8px;padding:10px;font-size:12px;max-height:280px;
+  overflow:auto;white-space:pre-wrap;margin:12px 0 0}
+.muted{color:var(--muted)}
+.hidden{display:none!important}
+.mcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+.mc h3{margin:0;font-size:16px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin-top:10px}
+.kv dt{color:var(--muted)}
+.kv dd{margin:0;font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.chips span{background:var(--code);border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,Consolas,monospace}
+.steps{counter-reset:s}
+.spin{display:inline-block;width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);
+  border-radius:50%;animation:r .8s linear infinite;vertical-align:-1px;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header><div class="wrap top">
+  <div class="brand">Defect Predictor<small>AFS-GAN + BiLSTM-Transformer + Meta-Learner</small></div>
+  <nav>
+    <button data-tab="predict" class="on">Predict</button>
+    <button data-tab="train">Train</button>
+    <button data-tab="models">Models</button>
+  </nav>
+</div></header>
+
+<main class="wrap">
+<!-- ───────────────────────── PREDICT ───────────────────────── -->
+<section id="tab-predict">
+  <div class="card">
+    <h2>Score modules</h2>
+    <p class="sub">Pick a model, then give it a metrics file (CSV / ARFF) or a source folder on this computer.</p>
+    <div class="grid g2">
+      <div><label for="p-model">Model</label><select id="p-model"></select>
+        <div id="p-model-info" class="explain"></div></div>
+      <div>
+        <label for="p-file">Metrics file</label>
+        <input type="file" id="p-file" accept=".csv,.arff">
+        <div class="row" style="margin-top:10px">
+          <div><label for="p-path">…or a path: source folder, source file, or CSV/ARFF</label>
+            <input type="text" id="p-path" placeholder="e.g. D:\code\myproject\src"></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="btn" id="p-go">Predict</button>
+      <span id="p-busy" class="muted hidden"><span class="spin"></span>Scoring…</span>
+    </div>
+    <div id="p-err" class="err hidden"></div>
+  </div>
+
+  <div id="p-result" class="hidden">
+    <div id="p-notes"></div>
+    <div class="tiles" id="p-tiles"></div>
+
+    <div class="card cut">
+      <div>
+        <h2>Cut-off</h2>
+        <p class="sub">Which modules count as “defective”. Lower the cut-off to catch more defects at the cost of more false alarms.</p>
+        <div class="seg" id="p-mode">
+          <button data-mode="default" class="on">Model default</button>
+          <button data-mode="recall">Catch % of defects</button>
+          <button data-mode="top">Review budget</button>
+          <button data-mode="manual">Manual</button>
+          <button data-mode="confident">Confident only</button>
+        </div>
+        <div class="slider hidden" id="p-slider-wrap">
+          <input type="range" id="p-slider" min="0" max="100" step="1">
+          <output id="p-slider-out"></output>
+        </div>
+        <div class="explain" id="p-explain"></div>
+      </div>
+      <div>
+        <svg id="p-chart" viewBox="0 0 340 230" width="100%" role="img"
+             aria-label="Share of defective modules caught versus share of modules flagged"></svg>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar">
+        <h2 style="margin:0;flex:1">Modules ranked by risk</h2>
+        <input type="text" id="p-search" placeholder="Filter by name…">
+        <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="p-only"> flagged only</label>
+        <button class="btn ghost" id="p-dl">Download CSV</button>
+      </div>
+      <div class="tablewrap"><table>
+        <thead><tr><th class="num">#</th><th>Module</th><th>Defect probability</th><th>Prediction</th><th id="p-actual-h" class="hidden">Actual</th></tr></thead>
+        <tbody id="p-rows"></tbody>
+      </table></div>
+      <div class="row" style="margin-top:10px"><span class="muted" id="p-count"></span>
+        <button class="btn ghost hidden" id="p-more">Show more</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── TRAIN ───────────────────────── -->
+<section id="tab-train" class="hidden">
+  <div class="card">
+    <h2>1 · Label your project's history <span class="muted" style="font-weight:400">(optional)</span></h2>
+    <p class="sub">Measures every function of a past snapshot and marks it defective if a later bug-fix commit changed it. Produces a training CSV.</p>
+    <div class="grid g2">
+      <div><label for="m-repo">Git repository folder</label><input type="text" id="m-repo" placeholder="e.g. D:\code\myproject"></div>
+      <div><label for="m-name">Project name</label><input type="text" id="m-name" placeholder="MYPROJECT"></div>
+      <div><label for="m-rel">Release tags, oldest first (blank = snapshot N days ago)</label><input type="text" id="m-rel" placeholder="v1.0,v1.1"></div>
+      <div class="row">
+        <div><label for="m-until">Label fixes up to</label><input type="text" id="m-until" value="HEAD"></div>
+        <div><label for="m-days">Days (no tags)</label><input type="text" id="m-days" value="180"></div>
+      </div>
+      <div><label for="m-ex">Skip paths (comma-separated globs)</label><input type="text" id="m-ex" placeholder="docs/*,examples/*"></div>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="m-go">Mine history</button>
+      <button class="btn ghost hidden" id="m-stop">Stop</button><span id="m-state" class="muted"></span></div>
+    <div id="m-err" class="err hidden"></div>
+    <pre class="log hidden" id="m-log"></pre>
+  </div>
+
+  <div class="card">
+    <h2>2 · Train a model</h2>
+    <p class="sub">Any labelled CSV / ARFF: one row per module, numeric metric columns and a defective (Y/N) column. Takes a few minutes; a GPU helps.</p>
+    <div class="grid g2">
+      <div><label for="t-path">Training file path</label><input type="text" id="t-path" placeholder="data\myproject_train.csv">
+        <label for="t-file" style="margin-top:8px">…or upload</label><input type="file" id="t-file" accept=".csv,.arff"></div>
+      <div>
+        <label for="t-name">Model name</label><input type="text" id="t-name" placeholder="MYPROJECT">
+        <label for="t-label" style="margin-top:8px">Label column (blank = auto)</label><input type="text" id="t-label" placeholder="defective">
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <label style="margin:0;display:flex;gap:6px;align-items:center;color:var(--ink)"><input type="checkbox" id="t-cv" checked> Measure expected performance first (10-fold cross-validation; ~10× longer)</label>
+    </div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="t-go">Train</button>
+      <button class="btn ghost hidden" id="t-stop">Stop</button><span id="t-state" class="muted"></span></div>
+    <div id="t-err" class="err hidden"></div>
+    <pre class="log hidden" id="t-log"></pre>
+  </div>
+</section>
+
+<!-- ───────────────────────── MODELS ───────────────────────── -->
+<section id="tab-models" class="hidden">
+  <p class="muted" id="md-dir"></p>
+  <div class="mcards" id="md-list"></div>
+</section>
+</main>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pct = (x, d=0) => (x == null || isNaN(x)) ? "–" : (100*x).toFixed(d) + "%";
+
+async function api(path, body){
+  const r = await fetch(path, body === undefined ? {headers:{"X-Token":TOKEN}} :
+    {method:"POST", headers:{"X-Token":TOKEN, "Content-Type":"application/json"}, body:JSON.stringify(body)});
+  const j = await r.json().catch(() => ({error:"bad response"}));
+  if(!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+function readFile(f){
+  return new Promise((ok, bad) => { const r = new FileReader();
+    r.onload = () => ok({name:f.name, data:r.result.split(",")[1]}); r.onerror = bad; r.readAsDataURL(f); });
+}
+function show(el, on){ el.classList.toggle("hidden", !on); }
+
+// ── tabs ──
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  ["predict","train","models"].forEach(t => show($("#tab-"+t), t === b.dataset.tab));
+  if(b.dataset.tab === "models") loadModels();
+});
+
+// ── models ──
+let MODELS = [];
+async function loadModels(){
+  const j = await api("/api/models");
+  MODELS = j.models.filter(m => !m.error);
+  $("#md-dir").textContent = `Models in ${j.models_dir}`;
+  const sel = $("#p-model"), cur = sel.value;
+  sel.innerHTML = MODELS.map(m => `<option value="${esc(m.file)}">${esc(m.dataset)} — ${m.n_modules} modules${m.cv_estimate ? `, CV AUC ${m.cv_estimate.auc.toFixed(2)}` : ""}</option>`).join("")
+    || `<option value="">No models yet — train one first</option>`;
+  if(cur && MODELS.some(m => m.file === cur)) sel.value = cur;
+  modelInfo();
+  $("#md-list").innerHTML = j.models.map(m => m.error ? `<div class="card mc"><h3>${esc(m.file)}</h3><p class="err">${esc(m.error)}</p></div>` : `
+    <div class="card mc"><h3>${esc(m.dataset)}</h3><span class="muted" style="font-size:13px">${esc(m.file)} · ${m.size_mb} MB · trained ${esc(m.trained_at||"")}</span>
+    <dl class="kv">
+      <dt>Trained on</dt><dd>${m.n_modules} modules, ${m.n_defective} defective (${pct(m.n_defective/m.n_modules,1)})</dd>
+      <dt>Data</dt><dd style="word-break:break-all">${esc(m.data_source||"")}</dd>
+      <dt>Cut-off</dt><dd>${m.threshold.toFixed(3)} (${esc(m.threshold_metric)}-optimal)</dd>
+      <dt>Meta weights</dt><dd>${Object.entries(m.meta_weights).map(([k,v]) => `${esc(k)} ${v>=0?"+":""}${v.toFixed(2)}`).join(", ")}</dd>
+      ${m.cv_estimate ? `<dt>Expected (CV)</dt><dd>accuracy ${m.cv_estimate.accuracy.toFixed(3)}, recall ${m.cv_estimate.recall.toFixed(3)}, precision ${m.cv_estimate.precision.toFixed(3)}, AUC ${m.cv_estimate.auc.toFixed(3)}</dd>` : `<dt>Expected (CV)</dt><dd class="muted">not measured</dd>`}
+    </dl>
+    <div class="muted" style="font-size:13px;margin-top:10px">Uses ${m.k_star} of ${m.feature_names.length} metrics:</div>
+    <div class="chips">${m.selected_features.map(f => `<span>${esc(f)}</span>`).join("")}</div>
+    <button class="btn ghost" style="margin-top:12px" data-tpl="${esc(m.file)}">Download input template</button></div>`).join("")
+    || `<div class="card">No models in this folder yet. Train one on the Train tab, or run <code>python train.py --dataset KC1</code>.</div>`;
+  document.querySelectorAll("[data-tpl]").forEach(b => b.onclick = () => {
+    const m = MODELS.find(x => x.file === b.dataset.tpl);
+    download(`${m.dataset.toLowerCase()}_template.csv`, ["module", ...m.feature_names].join(",") + "\n");
+  });
+}
+function modelInfo(){
+  const m = MODELS.find(x => x.file === $("#p-model").value);
+  $("#p-model-info").innerHTML = !m ? "" : `Trained on ${m.n_modules} modules (${esc(m.data_source||"").split(/[\\/]/).pop()}). Needs the columns ${m.feature_names.slice(0,4).map(esc).join(", ")}… (${m.feature_names.length} in total).`;
+}
+$("#p-model").onchange = modelInfo;
+
+// ── predict ──
+let R = null, MODE = "default", SHOWN = 200;
+$("#p-go").onclick = async () => {
+  const f = $("#p-file").files[0], path = $("#p-path").value.trim(), model = $("#p-model").value;
+  show($("#p-err"), false);
+  if(!model) return err("#p-err", "Train or add a model first.");
+  if(!f && !path) return err("#p-err", "Choose a metrics file or enter a path.");
+  $("#p-go").disabled = true; show($("#p-busy"), true);
+  try{
+    const body = {model};
+    if(f) body.upload = await readFile(f); else body.path = path;
+    R = await api("/api/predict", body);
+    R.calSorted = R.calibration.p.map((p,i) => [p, R.calibration.y[i]]).sort((a,b) => b[0]-a[0]);
+    R.calPos = R.calSorted.filter(x => x[1] === 1).map(x => x[0]);
+    R.probsDesc = R.modules.map(m => m.p);
+    SHOWN = 200; setMode(MODE);
+    show($("#p-result"), true);
+  }catch(e){ err("#p-err", e.message); }
+  finally{ $("#p-go").disabled = false; show($("#p-busy"), false); }
+};
+$("#p-file").onchange = () => { if($("#p-file").files[0]) $("#p-path").value = ""; };
+function err(sel, msg){ $(sel).textContent = msg; show($(sel), true); }
+
+function opAt(t){
+  const c = R.calSorted; let tp=0, fp=0, npos=0, nneg=0;
+  for(const [p,y] of c){ if(y){ npos++; if(p>=t) tp++; } else { nneg++; if(p>=t) fp++; } }
+  return {recall: tp/Math.max(npos,1), precision: (tp+fp) ? tp/(tp+fp) : NaN,
+          flagged: (tp+fp)/c.length, far: fp/Math.max(nneg,1)};
+}
+function thrForRecall(r){ const pos=R.calPos; if(!pos.length) return R.threshold;
+  const k=Math.max(1, Math.ceil(r*pos.length)); return pos[k-1]; }
+function thrForTop(pc){ const a=R.probsDesc; const k=Math.max(1, Math.ceil(a.length*pc/100)); return a[k-1]; }
+
+document.querySelectorAll("#p-mode button").forEach(b => b.onclick = () => setMode(b.dataset.mode));
+function setMode(mode){
+  MODE = mode;
+  document.querySelectorAll("#p-mode button").forEach(b => b.classList.toggle("on", b.dataset.mode === mode));
+  const s = $("#p-slider");
+  show($("#p-slider-wrap"), mode !== "default");
+  if(mode === "recall"){ s.min=50; s.max=99; s.step=1; s.value=80; }
+  if(mode === "top"){ s.min=1; s.max=60; s.step=1; s.value=20; }
+  if(mode === "manual"){ s.min=0; s.max=1; s.step=0.005; s.value=R.threshold.toFixed(3); }
+  if(mode === "confident"){ s.min=85; s.max=99; s.step=1; s.value=95; }
+  render();
+}
+$("#p-slider").oninput = render;
+
+function cutoff(){
+  const v = +$("#p-slider").value;
+  if(MODE === "recall") return [thrForRecall(v/100), `${v}%`, `the cut-off that caught ${v}% of defective modules in cross-validation`];
+  if(MODE === "top") return [thrForTop(v), `${v}%`, `flags the riskiest ${v}% of these modules`];
+  if(MODE === "manual") return [v, v.toFixed(3), "a fixed probability"];
+  if(MODE === "confident"){
+    const c = (R.confident||{})[(v/100).toFixed(2)];
+    if(!c || c[0] === null) return [Infinity, `${v}%`, "unreachable", -Infinity];
+    return [c[1], `${v}%`, `answer only when about ${v}% of answers are right`, c[0], c[2]];
+  }
+  return [R.threshold, "", `the model's ${R.threshold_metric}-optimal cut-off`];
+}
+
+function labelOf(m, t, lo){
+  if(m.p >= t) return "defective";
+  return (lo === undefined || m.p < lo) ? "clean" : "uncertain";
+}
+
+function render(){
+  if(!R) return;
+  const [t, label, why, lo, cov] = cutoff();
+  $("#p-slider-out").textContent = label;
+  if(MODE === "confident") return renderConfident(t, lo, cov, label, why);
+  const flagged = R.modules.filter(m => m.p >= t).length, n = R.modules.length;
+  const op = opAt(t);
+  let tiles = `
+    <div class="tile"><div class="k">Modules scored</div><div class="v">${n.toLocaleString()}</div><div class="s">model: ${esc(R.dataset||"")}</div></div>
+    <div class="tile"><div class="k">Flagged defective</div><div class="v">${flagged.toLocaleString()}</div><div class="s">${pct(flagged/n,1)} of modules · cut-off ${t.toFixed(3)}</div></div>
+    <div class="tile"><div class="k">Expected share of defects caught</div><div class="v">${pct(op.recall)}</div><div class="s">recall, from cross-validated training</div></div>
+    <div class="tile"><div class="k">Expected precision</div><div class="v">${pct(op.precision)}</div><div class="s">of flagged modules really defective</div></div>`;
+  if(R.has_labels){
+    let tp=0, fp=0, fn=0;
+    for(const m of R.modules){ const f = m.p >= t; if(f && m.actual) tp++; else if(f) fp++; else if(m.actual) fn++; }
+    tiles += `<div class="tile"><div class="k">On these labelled modules</div><div class="v">${pct(tp/Math.max(tp+fn,1))}</div><div class="s">recall · precision ${pct(tp/Math.max(tp+fp,1))}</div></div>`;
+  }
+  $("#p-tiles").innerHTML = tiles;
+  $("#p-explain").innerHTML = `Cut-off <b>${t.toFixed(3)}</b>: ${esc(why)}. On cross-validated training data it caught <b>${pct(op.recall)}</b> of defective modules, <b>${pct(op.precision)}</b> of flagged modules were really defective, and <b>${pct(op.far)}</b> of clean modules were flagged.`
+    + (MODE === "default" && R.threshold_metric === "accuracy" ? `<div class="note" style="margin-top:10px">Accuracy mode: this cut-off gives the highest accuracy by flagging few modules, so it misses about <b>${pct(1 - op.recall)}</b> of defective ones. To find defects, use <b>Catch % of defects</b> or <b>Review budget</b>.</div>` : "");
+  $("#p-notes").innerHTML = (R.notes||[]).map(x => `<div class="note">${esc(x)}</div>`).join("");
+  chart(t, op);
+  table(t);
+}
+
+function renderConfident(t, lo, cov, label, why){
+  const n = R.modules.length;
+  const lab = R.modules.map(m => labelOf(m, t, lo));
+  const cnt = k => lab.filter(x => x === k).length;
+  const ans = n - cnt("uncertain");
+  let tiles = `
+    <div class="tile"><div class="k">Modules scored</div><div class="v">${n.toLocaleString()}</div><div class="s">model: ${esc(R.dataset||"")}</div></div>
+    <div class="tile"><div class="k">Answered</div><div class="v">${pct(ans/n)}</div><div class="s">${cnt("clean").toLocaleString()} clean · ${cnt("defective").toLocaleString()} defective</div></div>
+    <div class="tile"><div class="k">Uncertain (review these)</div><div class="v">${cnt("uncertain").toLocaleString()}</div><div class="s">${pct(cnt("uncertain")/n,1)} of modules</div></div>
+    <div class="tile"><div class="k">Expected accuracy on answered</div><div class="v">${label}</div><div class="s">answered ${pct(cov||0)} in cross-validation</div></div>`;
+  if(R.has_labels && ans){
+    let ok = 0, defUnc = 0, def = 0;
+    R.modules.forEach((m,i) => { if(m.actual) def++; if(lab[i] === "uncertain"){ if(m.actual) defUnc++; }
+      else if((lab[i] === "defective") === !!m.actual) ok++; });
+    tiles += `<div class="tile"><div class="k">On these labelled modules</div><div class="v">${pct(ok/ans,1)}</div><div class="s">accuracy on answered · ${pct(defUnc/Math.max(def,1))} of defects in "uncertain"</div></div>`;
+  }
+  $("#p-tiles").innerHTML = tiles;
+  $("#p-explain").innerHTML = why === "unreachable"
+    ? `<div class="note">This model cannot reach ${label} accuracy on its own cross-validated training data. Lower the target.</div>`
+    : `Confident mode: <b>clean</b> below ${lo.toFixed(3)}, <b>defective</b> from ${t.toFixed(3)}, <b>uncertain</b> in between. Accuracy is about ${label} on the answered modules only. The uncertain ones need a human look, and most real defects are among them.`;
+  $("#p-notes").innerHTML = (R.notes||[]).map(x => `<div class="note">${esc(x)}</div>`).join("");
+  chart(t, opAt(t));
+  table(t, lo);
+}
+
+function chart(t, op){
+  // x: share of modules flagged, y: share of defective modules caught (cross-validated)
+  const W=340, H=230, L=40, B=34, T=12, Rr=12, w=W-L-Rr, h=H-T-B;
+  const c = R.calSorted, npos = c.filter(x=>x[1]).length || 1;
+  let tp=0, pts=[[0,0]];
+  c.forEach(([p,y],i) => { if(y) tp++; if(i%Math.max(1,Math.floor(c.length/200))===0 || i===c.length-1) pts.push([(i+1)/c.length, tp/npos]); });
+  const X = v => L + v*w, Y = v => T + (1-v)*h;
+  const path = pts.map((q,i) => `${i?"L":"M"}${X(q[0]).toFixed(1)},${Y(q[1]).toFixed(1)}`).join("");
+  const grid = [0,.25,.5,.75,1].map(v => `<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/>
+    <text x="${L-6}" y="${Y(v)+4}" text-anchor="end">${v*100}%</text>
+    <text x="${X(v)}" y="${T+h+16}" text-anchor="middle">${v*100}%</text>`).join("");
+  $("#p-chart").innerHTML = `${grid}
+    <line x1="${X(0)}" y1="${Y(0)}" x2="${X(1)}" y2="${Y(1)}" stroke="var(--muted)" stroke-dasharray="3 4" opacity=".6"/>
+    <path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <circle cx="${X(op.flagged)}" cy="${Y(op.recall)}" r="5" fill="var(--risk)" stroke="var(--panel)" stroke-width="2"/>
+    <text x="${L+w/2}" y="${H-4}" text-anchor="middle">share of modules flagged</text>
+    <text x="10" y="${T+h/2}" text-anchor="middle" transform="rotate(-90 10 ${T+h/2})">defects caught</text>`;
+}
+
+function table(t, lo){
+  const q = $("#p-search").value.trim().toLowerCase(), only = $("#p-only").checked;
+  const rows = R.modules.filter(m => (!q || m.id.toLowerCase().includes(q)) && (!only || labelOf(m, t, lo) !== "clean"));
+  show($("#p-actual-h"), R.has_labels);
+  $("#p-rows").innerHTML = rows.slice(0, SHOWN).map(m => {
+    const lb = labelOf(m, t, lo), d = lb === "defective";
+    return `<tr><td class="num">${m.rank}</td><td class="mod">${esc(m.id)}</td>
+      <td title="BiLSTM-T ${m.base[0]} · XGBoost ${m.base[1]} · RF ${m.base[2]}"><div class="pbar"><i><b class="${d?"hot":""}" style="width:${(100*m.p).toFixed(1)}%"></b></i><span>${m.p.toFixed(3)}</span></div></td>
+      <td><span class="badge ${d?"def":(lb==="clean"?"cln":"unc")}">${lb}</span></td>
+      ${R.has_labels ? `<td>${m.actual ? "defective" : "clean"}</td>` : ""}</tr>`;
+  }).join("");
+  $("#p-count").textContent = `Showing ${Math.min(SHOWN, rows.length).toLocaleString()} of ${rows.length.toLocaleString()} modules`;
+  show($("#p-more"), rows.length > SHOWN);
+}
+$("#p-search").oninput = () => { SHOWN = 200; render(); };
+$("#p-only").onchange = () => { SHOWN = 200; render(); };
+$("#p-more").onclick = () => { SHOWN += 500; render(); };
+$("#p-dl").onclick = () => {
+  const [t, , , lo] = cutoff();
+  const head = ["module","defect_probability","prediction","risk_rank","p_bilstm_transformer","p_xgboost","p_random_forest"].concat(R.has_labels ? ["actual"] : []);
+  const q = v => /[",\n]/.test(v) ? `"${String(v).replace(/"/g,'""')}"` : v;
+  const lines = R.modules.map(m => [q(m.id), m.p, labelOf(m, t, lo), m.rank, ...m.base].concat(R.has_labels ? [m.actual ? "defective" : "clean"] : []).join(","));
+  download("predictions.csv", head.join(",") + "\n" + lines.join("\n") + "\n");
+};
+function download(name, text){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type:"text/csv"}));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ── jobs ──
+function follow(job, logSel, stateSel, stopSel, onDone){
+  const log = $(logSel); show(log, true); log.textContent = ""; show($(stopSel), true);
+  let next = 0;
+  $(stopSel).onclick = () => api("/api/cancel", {job});
+  const tick = async () => {
+    try{
+      const j = await api(`/api/jobs/${job}?since=${next}`);
+      next = j.next;
+      if(j.log.length){ log.textContent += j.log.join("\n") + "\n"; log.scrollTop = log.scrollHeight; }
+      $(stateSel).innerHTML = j.status === "running" ? `<span class="spin"></span>running · ${j.elapsed}s` : `${j.status} · ${j.elapsed}s`;
+      if(j.status === "running") return setTimeout(tick, 1000);
+      show($(stopSel), false);
+      onDone && onDone(j);
+    }catch(e){ $(stateSel).textContent = e.message; show($(stopSel), false); }
+  };
+  tick();
+}
+$("#m-go").onclick = async () => {
+  show($("#m-err"), false);
+  try{
+    const r = await api("/api/mine", {repo:$("#m-repo").value, name:$("#m-name").value,
+      releases:$("#m-rel").value, until:$("#m-until").value, window_days:$("#m-days").value, exclude:$("#m-ex").value});
+    $("#m-go").disabled = true;
+    follow(r.job, "#m-log", "#m-state", "#m-stop", j => {
+      $("#m-go").disabled = false;
+      if(j.status === "done"){ $("#t-path").value = r.output; $("#t-name").value = r.name; }
+    });
+  }catch(e){ err("#m-err", e.message); }
+};
+$("#t-go").onclick = async () => {
+  show($("#t-err"), false);
+  try{
+    const f = $("#t-file").files[0];
+    const body = {dataset:$("#t-name").value, label_column:$("#t-label").value, cv:$("#t-cv").checked};
+    if(f) body.upload = await readFile(f); else body.data_path = $("#t-path").value;
+    const r = await api("/api/train", body);
+    $("#t-go").disabled = true;
+    follow(r.job, "#t-log", "#t-state", "#t-stop", async j => {
+      $("#t-go").disabled = false;
+      if(j.status === "done"){ await loadModels(); $("#p-model").value = r.model; modelInfo(); $("#t-state").textContent += ` · saved ${r.model}`; }
+    });
+  }catch(e){ err("#t-err", e.message); }
+};
+
+loadModels().catch(e => err("#p-err", e.message));
+</script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+{
+  "n_modules": 235,
+  "n_defective": 10,
+  "defect_rate": 0.0425531914893617,
+  "always_clean_accuracy": 0.9574468085106383,
+  "cutoff": {
+    "threshold": 0.5192646065466117,
+    "rule": "accuracy-optimal, model default"
+  },
+  "metrics": {
+    "accuracy": 0.9446808510638298,
+    "precision": 0.0,
+    "recall": 0.0,
+    "f1": 0.0,
+    "mcc": -0.02397316507426921,
+    "gmean": 0.0,
+    "balanced_accuracy": 0.49333333333333335,
+    "specificity": 0.9866666666666667,
+    "npv": 0.9568965517241379,
+    "fpr": 0.013333333333333334,
+    "fnr": 1.0,
+    "tp": 0,
+    "fp": 3,
+    "fn": 10,
+    "tn": 222,
+    "auc": 0.7044444444444444,
+    "pr_auc": 0.07811933565768461,
+    "brier": 0.06524543713181127,
+    "threshold": 0.5192646065466117
+  },
+  "ci95": {
+    "accuracy": [
+      0.9148936170212766,
+      0.9702127659574468
+    ],
+    "precision": [
+      0.0,
+      0.0
+    ],
+    "recall": [
+      0.0,
+      0.0
+    ],
+    "f1": [
+      0.0,
+      0.0
+    ],
+    "mcc": [
+      -0.03882879651233722,
+      0.0
+    ],
+    "auc": [
+      0.5704019823788546,
+      0.8277245935635549
+    ],
+    "pr_auc": [
+      0.035634453613207315,
+      0.1574523715346007
+    ],
+    "brier": [
+      0.04945227200938291,
+      0.08139255834606599
+    ],
+    "balanced_accuracy": [
+      0.48457979221083,
+      0.5
+    ],
+    "recall_at_20_effort": [
+      0.0,
+      0.38461538461538464
+    ],
+    "popt": [
+      0.37775554285765106,
+      0.7125933133565787
+    ]
+  },
+  "base_learners": {
+    "BiLSTM-T": {
+      "auc": 0.672,
+      "pr_auc": 0.066885856347675
+    },
+    "XGBoost": {
+      "auc": 0.7177777777777778,
+      "pr_auc": 0.09009006416301249
+    },
+    "RF": {
+      "auc": 0.6697777777777778,
+      "pr_auc": 0.06698161481415162
+    }
+  },
+  "operating_points": [
+    {
+      "rule": "youden-optimal",
+      "threshold": 0.10574865267260239,
+      "expected_recall": 0.9022556390977443,
+      "recall": 0.8,
+      "expected_precision": 0.3389830508474576,
+      "precision": 0.06153846153846154,
+      "flagged_share": 0.5531914893617021,
+      "f1": 0.1142857142857143,
+      "mcc": 0.10465751264574824,
+      "accuracy": 0.4723404255319149
+    },
+    {
+      "rule": "mcc-optimal",
+      "threshold": 0.19358987190950616,
+      "expected_recall": 0.7593984962406015,
+      "recall": 0.6,
+      "expected_precision": 0.42436974789915966,
+      "precision": 0.0759493670886076,
+      "flagged_share": 0.33617021276595743,
+      "f1": 0.13483146067415733,
+      "mcc": 0.11774015023205561,
+      "accuracy": 0.6723404255319149
+    },
+    {
+      "rule": "f1-optimal",
+      "threshold": 0.19358987190950616,
+      "expected_recall": 0.7593984962406015,
+      "recall": 0.6,
+      "expected_precision": 0.42436974789915966,
+      "precision": 0.0759493670886076,
+      "flagged_share": 0.33617021276595743,
+      "f1": 0.13483146067415733,
+      "mcc": 0.11774015023205561,
+      "accuracy": 0.6723404255319149
+    },
+    {
+      "rule": "accuracy-optimal",
+      "threshold": 0.5192646065466117,
+      "expected_recall": 0.3082706766917293,
+      "recall": 0.0,
+      "expected_precision": 0.640625,
+      "precision": 0.0,
+      "flagged_share": 0.01276595744680851,
+      "f1": 0.0,
+      "mcc": -0.02397316507426921,
+      "accuracy": 0.9446808510638298
+    },
+    {
+      "rule": "gmean-optimal",
+      "threshold": 0.14520126525519597,
+      "expected_recall": 0.8270676691729323,
+      "recall": 0.8,
+      "expected_precision": 0.37542662116040953,
+      "precision": 0.07920792079207921,
+      "flagged_share": 0.4297872340425532,
+      "f1": 0.14414414414414414,
+      "mcc": 0.15765759869940826,
+      "accuracy": 0.5957446808510638
+    },
+    {
+      "rule": "target recall 50%",
+      "threshold": 0.3734697218848525,
+      "expected_recall": 0.5037593984962406,
+      "recall": 0.1,
+      "expected_precision": 0.5317460317460317,
+      "precision": 0.05263157894736842,
+      "flagged_share": 0.08085106382978724,
+      "f1": 0.06896551724137931,
+      "mcc": 0.01480872194397731,
+      "accuracy": 0.8851063829787233
+    },
+    {
+      "rule": "target recall 60%",
+      "threshold": 0.296968636701444,
+      "expected_recall": 0.6015037593984962,
+      "recall": 0.2,
+      "expected_precision": 0.47058823529411764,
+      "precision": 0.058823529411764705,
+      "flagged_share": 0.14468085106382977,
+      "f1": 0.0909090909090909,
+      "mcc": 0.03315237192986067,
+      "accuracy": 0.8297872340425532
+    },
+    {
+      "rule": "target recall 70%",
+      "threshold": 0.21366571354358532,
+      "expected_recall": 0.706766917293233,
+      "recall": 0.6,
+      "expected_precision": 0.41964285714285715,
+      "precision": 0.08955223880597014,
+      "flagged_share": 0.2851063829787234,
+      "f1": 0.1558441558441558,
+      "mcc": 0.14704437591326006,
+      "accuracy": 0.723404255319149
+    },
+    {
+      "rule": "target recall 80%",
+      "threshold": 0.1528595435785169,
+      "expected_recall": 0.8045112781954887,
+      "recall": 0.8,
+      "expected_precision": 0.37809187279151946,
+      "precision": 0.08080808080808081,
+      "flagged_share": 0.42127659574468085,
+      "f1": 0.1467889908256881,
+      "mcc": 0.1617006240970218,
+      "accuracy": 0.6042553191489362
+    },
+    {
+      "rule": "target recall 90%",
+      "threshold": 0.10611424978756065,
+      "expected_recall": 0.9022556390977443,
+      "recall": 0.8,
+      "expected_precision": 0.33994334277620397,
+      "precision": 0.06153846153846154,
+      "flagged_share": 0.5531914893617021,
+      "f1": 0.1142857142857143,
+      "mcc": 0.10465751264574824,
+      "accuracy": 0.4723404255319149
+    }
+  ],
+  "confident_mode": {
+    "90%": {
+      "t_lo": 0.37112073660815054,
+      "t_hi": 0.620346983237703,
+      "expected_coverage": 0.8867924528301887,
+      "coverage": 0.9191489361702128,
+      "accuracy_on_decided": 0.9583333333333334,
+      "decided": 216,
+      "n": 235,
+      "correct": 207,
+      "predicted_clean": 216,
+      "predicted_defective": 0,
+      "uncertain": 19,
+      "defects_flagged": 0.0,
+      "defects_in_uncertain": 0.1,
+      "defects_missed_as_clean": 0.9
+    },
+    "95%": {
+      "t_lo": 0.15185771201588721,
+      "t_hi": 0.7506258142526895,
+      "expected_coverage": 0.6792452830188679,
+      "coverage": 0.5787234042553191,
+      "accuracy_on_decided": 0.9852941176470589,
+      "decided": 136,
+      "n": 235,
+      "correct": 134,
+      "predicted_clean": 136,
+      "predicted_defective": 0,
+      "uncertain": 99,
+      "defects_flagged": 0.0,
+      "defects_in_uncertain": 0.8,
+      "defects_missed_as_clean": 0.2
+    }
+  },
+  "effort_aware": {
+    "Model (probability)": {
+      "recall_at_20_effort": 0.1,
+      "popt": 0.5438681271477663,
+      "ifa": 18,
+      "recall_at_20_modules": 0.4,
+      "precision_at_20_modules": 0.0851063829787234
+    },
+    "Model (risk per line)": {
+      "recall_at_20_effort": 0.1,
+      "popt": 0.43545962199312727,
+      "ifa": 103,
+      "recall_at_20_modules": 0.0,
+      "precision_at_20_modules": 0.0
+    },
+    "Largest modules first": {
+      "recall_at_20_effort": 0.2,
+      "popt": 0.6167310996563575,
+      "ifa": 4,
+      "recall_at_20_modules": 0.9,
+      "precision_at_20_modules": 0.19148936170212766
+    },
+    "Smallest modules first": {
+      "recall_at_20_effort": 0.0,
+      "popt": 0.3806378865979382,
+      "ifa": 159,
+      "recall_at_20_modules": 0.0,
+      "precision_at_20_modules": 0.0
+    }
+  },
+  "cv_estimate": {
+    "source": "C:/Users/ERAIAN~1/AppData/Local/Temp/claude/b0c6b4c2ce439a85/c37ca396-72de-4d63-ab34-1dbbe069fd7e/scratchpad/hist_results\\REQ_hist\\results.json",
+    "finished": "2026-11-19 03:39:27",
+    "threshold_metric": "accuracy",
+    "accuracy": 0.8597,
+    "precision": 0.65,
+    "recall": 0.2571,
+    "f1": 0.3445,
+    "auc": 0.8523,
+    "mcc": 0.3313,
+    "fpr": 0.028,
+    "fnr": 0.7429
+  },
+  "gap_vs_cv": {
+    "accuracy": 0.0849808510638298,
+    "precision": -0.65,
+    "recall": -0.2571,
+    "f1": -0.3445,
+    "auc": -0.14785555555555552,
+    "mcc": -0.3552731650742692
+  }
+}

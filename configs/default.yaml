@@ -1,0 +1,62 @@
+# Default hyperparameters for AFS-GAN + BiLSTM-Transformer + Meta-Learner.
+# Sections are flattened on load; every key matches a run_experiment.py flag,
+# and any flag given on the command line overrides the value here.
+
+experiment:
+  n_folds: 10            # outer stratified CV
+  seed: 42
+  device: auto           # auto | cpu | cuda
+  # Cut-off criterion, chosen on training out-of-fold predictions only:
+  #   accuracy  highest accuracy, but catches only ~20% of defective modules
+  #   f1 / youden / mcc / gmean  catch ~50-85% of defects at lower accuracy
+  threshold_metric: accuracy
+
+preprocessing:
+  iqr_k: 1.5
+  no_log: false          # true disables the signed log1p transform
+
+afs_shap:
+  afs_alpha: 0.6         # weight of mutual information vs |SHAP|
+  afs_trees: 100
+  k_min: 3
+  k_max: 0               # 0 = adaptive greedy K* selection
+  pac_lambda: 0.05       # weight of the PAC complexity penalty in K* selection
+
+gan:                     # conditional WGAN-GP
+  gan_ratio: 0.5         # target n_defective / n_clean after augmentation (1.0 = full balance, 0 disables the GAN)
+  latent_dim: 64
+  gan_hidden: 128
+  gp_lambda: 10.0
+  lr_g: 0.0002
+  lr_d: 0.0002
+  n_critic: 3
+  gan_steps: 500         # generator updates
+  gan_batch: 256
+
+bilstm_transformer:
+  hidden_dim: 64         # BiLSTM hidden units per direction
+  d_model: 64
+  n_heads: 4
+  d_ff: 128
+  transformer_layers: 2
+  bilstm_layers: 1
+  dropout: 0.2
+
+training:
+  lr: 0.001
+  weight_decay: 0.0001
+  max_epochs: 100
+  patience: 12
+  batch_size: 128
+  grad_clip: 1.0
+  es_frac: 0.15          # share of inner-train held out for early stopping
+
+trees:
+  xgb_trees: 400
+  xgb_lr: 0.03
+  xgb_depth: 4
+  rf_trees: 300
+
+meta:
+  meta_cv_folds: 5       # inner cross-fitting folds for stacking
+  meta_C: 1.0
