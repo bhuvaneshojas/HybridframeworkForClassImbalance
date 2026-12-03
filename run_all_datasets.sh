@@ -1,37 +1,53 @@
 #!/usr/bin/env bash
 # run_all_datasets.sh
-# Runs the full 10-fold experiment on all 5 NASA PROMISE datasets.
-# Usage: bash run_all_datasets.sh [--device cuda]
+# Runs the full 10-fold experiment on all 5 NASA PROMISE datasets, then
+# writes results/summary.md.
+#
+# Usage:
+#   bash run_all_datasets.sh                  # device auto-detected
+#   bash run_all_datasets.sh --device cuda    # any run_experiment.py flags pass through
+#   bash run_all_datasets.sh --threshold_metric youden --seed 7
 
-DEVICE=${1:-cpu}
+set -e
 DATA_DIR="data/raw"
 OUT_DIR="results"
+DATASETS="CM1 JM1 KC1 PC1 MC2"
+PY=${PYTHON:-python}
 
-declare -A PATHS
-PATHS["CM1"]="$DATA_DIR/cm1.arff"
-PATHS["JM1"]="$DATA_DIR/jm1.arff"
-PATHS["KC1"]="$DATA_DIR/kc1.arff"
-PATHS["PC1"]="$DATA_DIR/pc1.arff"
-PATHS["MC2"]="$DATA_DIR/mc2.arff"
+# Pick up --out_dir if the caller overrides it, so the summary reads the right folder.
+args=("$@")
+for ((i = 0; i < ${#args[@]}; i++)); do
+    [[ "${args[$i]}" == "--out_dir" ]] && OUT_DIR="${args[$((i + 1))]}"
+done
+
+for DS in $DATASETS; do
+    f="$DATA_DIR/$(echo "$DS" | tr '[:upper:]' '[:lower:]').arff"
+    if [[ ! -f "$f" ]]; then
+        echo "Missing $f — downloading datasets..."
+        $PY download_datasets.py --out "$DATA_DIR"
+        break
+    fi
+done
 
 echo "============================================================"
 echo " AFS-GAN + BiLSTM-Transformer + Meta-Learner"
-echo " Running on 5 NASA PROMISE datasets"
-echo " Device: $DEVICE"
+echo " Running on: $DATASETS"
+echo " Extra args: $*"
 echo "============================================================"
 
-for DS in CM1 JM1 KC1 PC1 MC2; do
+for DS in $DATASETS; do
     echo ""
     echo "------------------------------------------------------------"
     echo " Dataset: $DS"
     echo "------------------------------------------------------------"
-    python run_experiment.py \
+    $PY run_experiment.py \
         --dataset "$DS" \
-        --data_path "${PATHS[$DS]}" \
-        --device "$DEVICE" \
+        --data_path "$DATA_DIR/$(echo "$DS" | tr '[:upper:]' '[:lower:]').arff" \
         --out_dir "$OUT_DIR" \
-        --seed 42
+        "$@"
 done
+
+$PY summarize_results.py --results_dir "$OUT_DIR" --datasets $DATASETS
 
 echo ""
 echo "============================================================"
